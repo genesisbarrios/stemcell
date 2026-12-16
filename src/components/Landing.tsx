@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import ParticleCanvas from "./ParticleCanvas";
 import HeroWaveform from "./HeroWaveform";
+import CornerSignup from "./CornerSignup";
 
 export default function Landing({ onStart }: { onStart: () => void }) {
   return (
@@ -100,6 +101,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
           </motion.div>
         </main>
 
+        <CornerSignup />
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-3 md:px-10">
           <div className="flex items-center gap-2.5 font-sub text-[9px] tracking-[0.2em] text-dim">
             developed by
