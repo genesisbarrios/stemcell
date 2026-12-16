@@ -101,20 +101,21 @@ export default function Landing({ onStart }: { onStart: () => void }) {
         </main>
 
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-3 md:px-10">
-          <div className="font-sub text-[9px] tracking-[0.2em] text-dim">
-            developed by{" "}
+          <div className="flex items-center gap-2.5 font-sub text-[9px] tracking-[0.2em] text-dim">
+            developed by
             <a
               href="https://www.enigma-labs.com/tools"
               target="_blank"
               rel="noreferrer"
-              className="text-bone transition-colors hover:text-acid"
+              aria-label="Enigma Labs"
+              className="block transition-opacity hover:opacity-80"
             >
-              ENIGMA LABS
+              <img src="/enigma-labs.png" width={400} height={100} alt="Enigma Labs" className="h-[26px] w-auto" />
             </a>
           </div>
           <div className="flex items-center gap-4 text-dim">
             <a
-              href="https://instagram.com/_influanto"
+              href="https://www.instagram.com/_enigmalabs/"
               target="_blank"
               rel="noreferrer"
               aria-label="Instagram"
@@ -127,7 +128,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               </svg>
             </a>
             <a
-              href="https://tiktok.com/@_influanto"
+              href="https://www.tiktok.com/@_enigmalabs"
               target="_blank"
               rel="noreferrer"
               aria-label="TikTok"
@@ -138,7 +139,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               </svg>
             </a>
             <a
-              href="https://influanto.com"
+              href="https://www.enigma-labs.com"
               target="_blank"
               rel="noreferrer"
               aria-label="Website"
@@ -151,7 +152,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               </svg>
             </a>
             <a
-              href="mailto:info@influanto.com"
+              href="mailto:info@enigma-labs.com"
               aria-label="Email"
               className="transition-colors hover:text-acid"
             >
