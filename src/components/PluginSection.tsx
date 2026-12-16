@@ -15,7 +15,7 @@ const features = [
 export default function PluginSection() {
   return (
     <section id="plugin" className="relative scroll-mt-4 border-t border-line px-6 py-16 md:px-10 lg:px-16 lg:py-24">
-      <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-16">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] lg:gap-14">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -57,7 +57,7 @@ export default function PluginSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="order-first lg:order-none lg:sticky lg:top-8 lg:self-start"
+          className="order-first flex justify-center lg:order-none"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -65,7 +65,7 @@ export default function PluginSection() {
             alt="The stemcell plugin interface"
             width={3024}
             height={1500}
-            className="w-full border border-line shadow-[0_0_60px_-20px_rgba(63,216,240,0.35)]"
+            className="w-full max-w-none border border-line shadow-[0_0_80px_-20px_rgba(63,216,240,0.4)] lg:scale-[1.04]"
           />
         </motion.div>
       </div>
