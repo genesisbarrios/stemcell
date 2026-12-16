@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { engine, GrainFrame } from "@/audio/engine";
+import { isPlugin } from "@/audio/plugin";
 import {
   FxParams,
   GranularParams,
@@ -155,7 +156,8 @@ export default function Workspace({
       else if (cmd === 0x80 || (cmd === 0x90 && vel === 0))
         noteOffRef.current(note);
     };
-    if (navigator.requestMIDIAccess) {
+    // In the plugin, MIDI comes from the DAW and goes straight to the engine.
+    if (!isPlugin && navigator.requestMIDIAccess) {
       navigator
         .requestMIDIAccess()
         .then((a) => {

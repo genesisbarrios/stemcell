@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { engine } from "@/audio/engine";
+import { isPlugin } from "@/audio/plugin";
+import type { PluginEngine } from "@/audio/pluginEngine";
 
 export default function RecorderBar() {
   const [state, setState] = useState<"idle" | "rec" | "done">("idle");
@@ -53,6 +55,10 @@ export default function RecorderBar() {
   };
   const play = () => {
     if (!url) return;
+    if (isPlugin) {
+      if (blob) (engine as PluginEngine).playBlob(blob); // through the DAW, not the speakers
+      return;
+    }
     audioRef.current?.pause();
     const a = new Audio(url);
     audioRef.current = a;
@@ -91,13 +97,22 @@ export default function RecorderBar() {
           <button className="sc-btn" onClick={play}>
             ▶
           </button>
-          <a
-            className="sc-btn sc-btn-acid"
-            href={url!}
-            download={`stemcell-${Date.now()}.wav`}
-          >
-            ↓ wav
-          </a>
+          {isPlugin ? (
+            <button
+              className="sc-btn sc-btn-acid"
+              onClick={() => (engine as PluginEngine).saveRecording()}
+            >
+              ↓ wav
+            </button>
+          ) : (
+            <a
+              className="sc-btn sc-btn-acid"
+              href={url!}
+              download={`stemcell-${Date.now()}.wav`}
+            >
+              ↓ wav
+            </a>
+          )}
           <button className="sc-btn" onClick={start}>
             ↺ new
           </button>
