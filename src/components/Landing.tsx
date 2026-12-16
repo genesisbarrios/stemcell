@@ -4,103 +4,124 @@ import { motion } from "motion/react";
 import ParticleCanvas from "./ParticleCanvas";
 import HeroWaveform from "./HeroWaveform";
 import CornerSignup from "./CornerSignup";
+import PluginSection from "./PluginSection";
 
 export default function Landing({ onStart }: { onStart: () => void }) {
   return (
-    <div className="relative min-h-screen overflow-hidden bg-void font-display">
-      <ParticleCanvas className="absolute inset-0 h-full w-full opacity-60" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#0b0b0a_85%)]" />
+    <div className="bg-void font-display">
+      <div className="relative min-h-screen overflow-hidden">
+        <ParticleCanvas className="absolute inset-0 h-full w-full opacity-60" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#0b0b0a_85%)]" />
 
-      <div className="relative z-10 flex min-h-screen flex-col">
-        <header className="flex items-center justify-between border-b border-line px-6 py-4 md:px-10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo/logo-horizontal_for-dark-bg.svg"
-            alt="STEMCELL"
-            className="h-7 w-auto"
-          />
-          <div className="font-sub hidden text-[10px] tracking-[0.2em] text-dim sm:block">
-            experimental granular instrument — v0.1
-          </div>
-        </header>
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <header className="flex items-center justify-between border-b border-line px-6 py-4 md:px-10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo/logo-horizontal_for-dark-bg.svg"
+              alt="STEMCELL"
+              className="h-7 w-auto"
+            />
+            <div className="font-sub hidden text-[10px] tracking-[0.2em] text-dim sm:block">
+              experimental granular instrument — v0.1
+            </div>
+          </header>
 
-        <main className="relative flex flex-1 flex-col px-6 pt-2.5 pb-5 md:px-10 lg:justify-center lg:px-16 lg:py-10">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="font-sub mb-4 text-[11px] tracking-[0.25em] text-acid"
-          >
-            turn any sound into a playable instrument
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08 }}
-            className="font-display text-[8vw] leading-[0.95] tracking-tight text-bone sm:text-[7vw] lg:max-w-[70%] lg:text-[4rem]"
-          >
-            <span className="lg:hidden">
-              EVERY SOUND
-              <br />
-              IS AN
-              <br />
-              <span className="text-acid">INSTRUMENT</span>
-            </span>
-            <span className="hidden lg:inline">
-              EVERY SOUND IS AN
-              <br />
-              <span className="text-acid">INSTRUMENT</span>
-            </span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.25 }}
-            className="font-sub mt-3 max-w-md text-[11px] leading-relaxed tracking-wider text-dim lg:mt-6 lg:text-sm"
-          >
-            Capture it. Break it apart. Play it differently. stemcell shreds
-            audio into grains and rebuilds it under your fingers.
-          </motion.p>
+          <main className="relative flex flex-1 flex-col px-6 pt-2.5 pb-5 md:px-10 lg:justify-center lg:px-16 lg:py-10">
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="font-sub mb-4 text-[11px] tracking-[0.25em] text-acid"
+            >
+              turn any sound into a playable instrument
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.08 }}
+              className="font-display text-[8vw] leading-[0.95] tracking-tight text-bone sm:text-[7vw] lg:max-w-[70%] lg:text-[4rem]"
+            >
+              <span className="lg:hidden">
+                EVERY SOUND
+                <br />
+                IS AN
+                <br />
+                <span className="text-acid">INSTRUMENT</span>
+              </span>
+              <span className="hidden lg:inline">
+                EVERY SOUND IS AN
+                <br />
+                <span className="text-acid">INSTRUMENT</span>
+              </span>
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.25 }}
+              className="font-sub mt-3 max-w-md text-[11px] leading-relaxed tracking-wider text-dim lg:mt-6 lg:text-sm"
+            >
+              Capture it. Break it apart. Play it differently. stemcell shreds
+              audio into grains and rebuilds it under your fingers.
+            </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="my-6 flex justify-center lg:hidden"
-          >
-            <HeroWaveform className="h-[30vh] w-[30vh]" />
-          </motion.div>
-
-          <div className="pointer-events-none absolute right-[5%] top-1/2 hidden -translate-y-1/2 lg:block">
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1, y: [0, -14, 0] }}
-              transition={{
-                opacity: { delay: 0.5, duration: 0.6 },
-                y: { repeat: Infinity, duration: 5, ease: "easeInOut" },
-              }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.4 }}
+              className="my-6 flex justify-center lg:hidden"
             >
-              <HeroWaveform className="h-48 w-48 xl:h-64 xl:w-64" />
+              <HeroWaveform className="h-[30vh] w-[30vh]" />
             </motion.div>
-          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.35 }}
-            className="mt-4 lg:mt-14"
-          >
-            <button
-              onClick={onStart}
-              className="group relative border border-acid bg-acid px-10 py-4 font-display text-sm tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-acid"
-            >
-              START CREATING →
-            </button>
-            <div className="font-sub mt-2 text-[9px] tracking-[0.2em] text-dim lg:mt-4">
-              no account · no upload · everything stays in your browser
+            <div className="pointer-events-none absolute right-[5%] top-1/2 hidden -translate-y-1/2 lg:block">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, y: [0, -14, 0] }}
+                transition={{
+                  opacity: { delay: 0.5, duration: 0.6 },
+                  y: { repeat: Infinity, duration: 5, ease: "easeInOut" },
+                }}
+              >
+                <HeroWaveform className="h-48 w-48 xl:h-64 xl:w-64" />
+              </motion.div>
             </div>
-          </motion.div>
-        </main>
 
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
+              className="mt-4 lg:mt-14"
+            >
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:gap-3">
+                <a
+                  href="#plugin"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document
+                      .getElementById("plugin")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="border border-bone bg-bone px-10 py-3 text-center font-display sm:py-4 text-sm tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-bone"
+                >
+                  BUY PLUGIN
+                </a>
+                <button
+                  onClick={onStart}
+                  className="group relative border border-acid bg-acid px-10 py-3 font-display sm:py-4 text-sm tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-acid"
+                >
+                  START CREATING →
+                </button>
+              </div>
+              <div className="font-sub mt-2 text-[9px] tracking-[0.2em] text-dim lg:mt-4">
+                no account · no upload · everything stays in your browser
+              </div>
+            </motion.div>
+          </main>
+        </div>
+      </div>
+
+      <PluginSection />
+
+      <div className="relative">
         <CornerSignup />
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-3 md:px-10">
           <div className="flex items-center gap-2.5 font-sub text-[9px] tracking-[0.2em] text-dim">
@@ -112,7 +133,13 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               aria-label="Enigma Labs"
               className="block transition-opacity hover:opacity-80"
             >
-              <img src="/enigma-labs.png" width={400} height={100} alt="Enigma Labs" className="h-[26px] w-auto" />
+              <img
+                src="/enigma-labs.png"
+                width={400}
+                height={100}
+                alt="Enigma Labs"
+                className="h-[26px] w-auto"
+              />
             </a>
           </div>
           <div className="flex items-center gap-4 text-dim">
@@ -123,7 +150,15 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               aria-label="Instagram"
               className="transition-colors hover:text-acid"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+              >
                 <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
                 <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
@@ -147,7 +182,15 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               aria-label="Website"
               className="transition-colors hover:text-acid"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+              >
                 <circle cx="12" cy="12" r="10" />
                 <path d="M2 12h20" />
                 <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
@@ -158,7 +201,15 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               aria-label="Email"
               className="transition-colors hover:text-acid"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+              >
                 <rect width="20" height="16" x="2" y="4" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
