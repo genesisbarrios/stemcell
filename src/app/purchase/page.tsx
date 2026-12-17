@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { downloadLink, fulfill, paidSession } from "@/lib/plugin";
+import { downloadLink, fulfill, paidOrder } from "@/lib/plugin";
 import AutoDownload from "./AutoDownload";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Thanks — stemcell plugin", robots: { index: false } };
 
-export default async function Purchase({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
-  const { session_id = "" } = await searchParams;
-  const session = await paidSession(session_id);
-  if (session) {
+export default async function Purchase({ searchParams }: { searchParams: Promise<{ order_id?: string }> }) {
+  const { order_id = "" } = await searchParams;
+  const order = await paidOrder(order_id);
+  if (order) {
     try {
-      await fulfill(session); // no-op if the webhook already did it
+      await fulfill(order); // same email as the webhook's, so it's only sent once
     } catch {}
   }
 
@@ -19,17 +19,23 @@ export default async function Purchase({ searchParams }: { searchParams: Promise
     <main className="flex min-h-screen flex-col items-center justify-center bg-void px-6 text-center font-display text-bone">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo/logo-horizontal_for-dark-bg.svg" alt="STEMCELL" className="mb-10 h-7 w-auto" />
-      {session ? (
+      {order ? (
         <>
           <p className="font-sub mb-3 text-[11px] tracking-[0.25em] text-acid">payment complete</p>
           <h1 className="text-4xl leading-tight md:text-5xl">THANK YOU</h1>
           <p className="font-sub mt-4 max-w-md text-xs leading-relaxed tracking-wider text-dim">
-            Your download is starting. We also emailed the links to{" "}
-            <span className="text-bone">{session.customer_details?.email}</span> so you can reinstall any time.
+            Your download is starting.{" "}
+            {order.email ? (
+              <>
+                We also emailed the links to <span className="text-bone">{order.email}</span> so you can reinstall any time.
+              </>
+            ) : (
+              <>Bookmark this page so you can reinstall any time.</>
+            )}
           </p>
           <AutoDownload
-            mac={downloadLink(session.id, "mac", "")}
-            windows={downloadLink(session.id, "windows", "")}
+            mac={downloadLink(order.orderId, "mac", "")}
+            windows={downloadLink(order.orderId, "windows", "")}
           />
         </>
       ) : (

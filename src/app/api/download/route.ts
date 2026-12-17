@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { fileUrl, paidSession } from "@/lib/plugin";
+import { fileUrl, paidOrder } from "@/lib/plugin";
 
 export const runtime = "nodejs";
 
-// /api/download?session_id=cs_...&os=mac|windows → the zip, for paid purchases only.
+// /api/download?order_id=…&os=mac|windows → the file, for paid purchases only.
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const os = url.searchParams.get("os") === "windows" ? "windows" : "mac";
-  const session = await paidSession(url.searchParams.get("session_id") ?? "");
-  if (!session) {
+  const order = await paidOrder(url.searchParams.get("order_id") ?? "");
+  if (!order) {
     return NextResponse.redirect(new URL("/#plugin", url.origin), 302);
   }
   const target = fileUrl(os);

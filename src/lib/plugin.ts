@@ -1,23 +1,48 @@
-import Stripe from "stripe";
 import { Resend } from "resend";
 
-// Stemcell plugin sales: Stripe Embedded Checkout, files delivered by email and
-// on the /purchase page, buyer added to the Enigma Labs newsletter.
+// Stemcell plugin sales: Square checkout (a one-time Square payment link per
+// purchase), files delivered by email and on the /purchase page, buyer added
+// to the Enigma Labs newsletter. Nothing is stored here: every check asks
+// Square whether the order was paid.
 //
 // Server env (set in Vercel):
-//   STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+//   SQUARE_ACCESS_TOKEN, SQUARE_LOCATION_ID, SQUARE_WEBHOOK_SIGNATURE_KEY
+//   SQUARE_ENVIRONMENT=sandbox (optional, for testing; default production)
 //   RESEND_API_KEY, EMAIL_FROM (optional)
-//   STEMCELL_MAC_URL, STEMCELL_WIN_URL  — where the zips live (kept off the public repo)
+//   STEMCELL_MAC_URL, STEMCELL_WIN_URL  — where the files live (kept off the public repo)
 
 export const PRICE_CENTS = 999;
 export const PRODUCT_NAME = "Stemcell Plugin (Mac + Windows)";
+export const PRODUCT_KEY = "stemcell-plugin";
 export const SITE_URL = "https://stemcell.enigma-labs.com";
 const NEWSLETTER_URL = "https://www.enigma-labs.com/api/newsletter/subscribe";
 
-let client: Stripe | null = null;
-export function stripe(): Stripe {
-  if (!client) client = new Stripe(process.env.STRIPE_SECRET_KEY as string);
-  return client;
+const SQUARE_API =
+  process.env.SQUARE_ENVIRONMENT === "sandbox" ? "https://connect.squareupsandbox.com" : "https://connect.squareup.com";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Json = any;
+
+/**
+ * Calls the Square REST API; throws on a non-2xx response. No Square-Version
+ * header, so it uses the API version set on the app in the Square dashboard.
+ */
+export async function square(path: string, init: { method?: string; body?: unknown } = {}): Promise<Json> {
+  const res = await fetch(`${SQUARE_API}${path}`, {
+    method: init.method || "GET",
+    headers: {
+      Authorization: `Bearer ${process.env.SQUARE_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    cache: "no-store",
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = data?.errors?.[0]?.detail || res.statusText;
+    throw new Error(`Square ${path} ${res.status}: ${detail}`);
+  }
+  return data;
 }
 
 export type Os = "mac" | "windows";
@@ -26,51 +51,111 @@ export function fileUrl(os: Os): string | undefined {
   return os === "mac" ? process.env.STEMCELL_MAC_URL : process.env.STEMCELL_WIN_URL;
 }
 
-/** Selling only makes sense once Stripe is set up and both builds are hosted. */
+/** Selling only makes sense once Square is set up and both builds are hosted. */
 export function onSale(): boolean {
-  return Boolean(process.env.STRIPE_SECRET_KEY && fileUrl("mac") && fileUrl("windows"));
+  return Boolean(
+    process.env.SQUARE_ACCESS_TOKEN && process.env.SQUARE_LOCATION_ID && fileUrl("mac") && fileUrl("windows")
+  );
 }
 
-export function downloadLink(sessionId: string, os: Os, base = SITE_URL): string {
-  return `${base}/api/download?session_id=${encodeURIComponent(sessionId)}&os=${os}`;
+export function downloadLink(orderId: string, os: Os, base = SITE_URL): string {
+  return `${base}/api/download?order_id=${encodeURIComponent(orderId)}&os=${os}`;
 }
 
-/** Returns the session if it's a paid Stemcell plugin purchase, else null. */
-export async function paidSession(sessionId: string): Promise<Stripe.Checkout.Session | null> {
-  if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId)) return null;
+/**
+ * Makes a one-time Square checkout link for the plugin and returns its URL.
+ * After paying, Square sends the buyer to /purchase?order_id=…
+ */
+export async function createCheckoutUrl(origin: string): Promise<string> {
+  const locationId = process.env.SQUARE_LOCATION_ID;
+  const created = await square("/v2/online-checkout/payment-links", {
+    method: "POST",
+    body: {
+      idempotency_key: crypto.randomUUID(),
+      description: PRODUCT_NAME,
+      order: {
+        location_id: locationId,
+        line_items: [
+          {
+            name: PRODUCT_NAME,
+            quantity: "1",
+            note: "VST3 + AU for Mac, VST3 for Windows, plus standalone app. Instant download.",
+            base_price_money: { amount: PRICE_CENTS, currency: "USD" },
+          },
+        ],
+        metadata: { product: PRODUCT_KEY },
+      },
+      checkout_options: { redirect_url: `${origin}/purchase`, ask_for_shipping_address: false },
+    },
+  });
+  const link = created.payment_link;
+  // The order id only exists once the link does, so add it to the return URL
+  // now. If that fails the buyer still gets the emailed links (webhook).
   try {
-    const s = await stripe().checkout.sessions.retrieve(sessionId);
-    if (s.payment_status !== "paid" || s.metadata?.product !== "stemcell-plugin") return null;
-    return s;
-  } catch {
+    await square(`/v2/online-checkout/payment-links/${link.id}`, {
+      method: "PUT",
+      body: {
+        payment_link: {
+          version: link.version,
+          checkout_options: {
+            redirect_url: `${origin}/purchase?order_id=${encodeURIComponent(link.order_id)}`,
+            ask_for_shipping_address: false,
+          },
+        },
+      },
+    });
+  } catch (e) {
+    console.error("Could not set the Square return URL", e);
+  }
+  return link.url as string;
+}
+
+export type PaidOrder = { orderId: string; email: string; name: string };
+
+/** Returns the buyer if this is a fully paid Stemcell plugin order, else null. */
+export async function paidOrder(orderId: string): Promise<PaidOrder | null> {
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(orderId) || !process.env.SQUARE_ACCESS_TOKEN) return null;
+  try {
+    const { order } = await square(`/v2/orders/${orderId}`);
+    if (!order || order.location_id !== process.env.SQUARE_LOCATION_ID) return null;
+    if (order.metadata?.product !== PRODUCT_KEY) return null;
+    if (order.state === "CANCELED") return null;
+
+    let paid = 0;
+    let email = "";
+    let name = "";
+    for (const tender of order.tenders ?? []) {
+      if (!tender.payment_id) continue;
+      const { payment } = await square(`/v2/payments/${tender.payment_id}`);
+      if (payment?.status !== "COMPLETED") continue;
+      paid += Number(payment.amount_money?.amount || 0) - Number(payment.refunded_money?.amount || 0);
+      email ||= payment.buyer_email_address || "";
+      const a = payment.billing_address || payment.shipping_address || {};
+      name ||= [a.first_name, a.last_name].filter(Boolean).join(" ");
+    }
+    if (paid < PRICE_CENTS) return null;
+    return { orderId: order.id, email, name };
+  } catch (e) {
+    console.error("Could not check Square order", e);
     return null;
   }
 }
 
 /**
- * Emails the download links and subscribes the buyer, once per purchase.
- * Called from the webhook and from /purchase (whichever comes first); the
- * PaymentIntent's metadata records that it ran.
+ * Emails the download links and subscribes the buyer. Called from the webhook
+ * and from /purchase (whichever comes first); Resend's idempotency key keeps
+ * it to one email per order.
  */
-export async function fulfill(session: Stripe.Checkout.Session): Promise<void> {
-  const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
-  if (!piId) return;
-  const pi = await stripe().paymentIntents.retrieve(piId);
-  if (pi.metadata?.fulfilled === "1") return;
-  await stripe().paymentIntents.update(piId, { metadata: { fulfilled: "1" } });
-
-  const email = session.customer_details?.email;
-  if (!email) return;
-  const name = session.customer_details?.name ?? "";
-
-  await Promise.allSettled([sendEmail(email, name, session.id), subscribe(email, name)]);
+export async function fulfill(order: PaidOrder): Promise<void> {
+  if (!order.email) return;
+  await Promise.allSettled([sendEmail(order.email, order.name, order.orderId), subscribe(order.email, order.name)]);
 }
 
-async function sendEmail(email: string, name: string, sessionId: string) {
+async function sendEmail(email: string, name: string, orderId: string) {
   if (!process.env.RESEND_API_KEY) return;
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const mac = downloadLink(sessionId, "mac");
-  const win = downloadLink(sessionId, "windows");
+  const mac = downloadLink(orderId, "mac");
+  const win = downloadLink(orderId, "windows");
   const hi = name ? `Hi ${escapeHtml(name.split(" ")[0])},` : "Hi,";
   const btn =
     "display:inline-block;background:#3fd8f0;color:#0b0b0a;padding:12px 22px;text-decoration:none;font-weight:700;letter-spacing:2px;font-size:13px;margin:4px 8px 4px 0";
@@ -89,7 +174,7 @@ async function sendEmail(email: string, name: string, sessionId: string) {
 </div>`,
     text: `Thanks for buying Stemcell.\n\nMac: ${mac}\nWindows: ${win}\n\nKeep this email; these links work any time you need to reinstall.\nQuestions: info@enigma-labs.com`,
     replyTo: "info@enigma-labs.com",
-  });
+  }, { idempotencyKey: `${PRODUCT_KEY}/${orderId}` });
 }
 
 async function subscribe(email: string, name: string) {
