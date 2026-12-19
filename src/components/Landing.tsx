@@ -5,6 +5,7 @@ import ParticleCanvas from "./ParticleCanvas";
 import HeroWaveform from "./HeroWaveform";
 import CornerSignup from "./CornerSignup";
 import PluginSection from "./PluginSection";
+import ReviewsSection from "./ReviewsSection";
 
 export default function Landing({ onStart }: { onStart: () => void }) {
   return (
@@ -120,6 +121,8 @@ export default function Landing({ onStart }: { onStart: () => void }) {
       </div>
 
       <PluginSection />
+
+      <ReviewsSection />
 
       <div className="relative">
         <CornerSignup />
