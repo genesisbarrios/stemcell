@@ -109,7 +109,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
                   onClick={onStart}
                   className="group relative border border-acid bg-acid px-10 py-3 font-display sm:py-4 text-sm tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-acid"
                 >
-                  START CREATING →
+                  FREE IN BROWSER →
                 </button>
               </div>
               <div className="font-sub mt-2 text-[9px] tracking-[0.2em] text-dim lg:mt-4">
