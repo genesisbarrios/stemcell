@@ -45,6 +45,88 @@ export async function square(path: string, init: { method?: string; body?: unkno
   return data;
 }
 
+// The plugin as an item in the Square catalog, with the plugin picture, so the
+// checkout page shows the image. Made the first time it's needed, then reused.
+const PRODUCT_IMAGE = "/stemcell-synth.png";
+let variationPromise: Promise<string> | null = null;
+
+async function findOrCreateVariation(origin: string): Promise<string> {
+  const found = await square("/v2/catalog/search", {
+    method: "POST",
+    body: {
+      object_types: ["ITEM"],
+      query: { exact_query: { attribute_name: "name", attribute_value: PRODUCT_NAME } },
+      limit: 1,
+    },
+  });
+  const existing = found.objects?.find((o: Json) => !o.is_deleted);
+  if (existing?.item_data?.variations?.[0]?.id) return existing.item_data.variations[0].id;
+
+  const created = await square("/v2/catalog/object", {
+    method: "POST",
+    body: {
+      idempotency_key: crypto.randomUUID(),
+      object: {
+        type: "ITEM",
+        id: "#stemcell",
+        item_data: {
+          name: PRODUCT_NAME,
+          description: "VST3 + AU for Mac, VST3 for Windows, plus standalone app. Instant download.",
+          variations: [
+            {
+              type: "ITEM_VARIATION",
+              id: "#stemcell-regular",
+              item_variation_data: {
+                name: "Regular",
+                pricing_type: "FIXED_PRICING",
+                price_money: { amount: PRICE_CENTS, currency: "USD" },
+              },
+            },
+          ],
+        },
+      },
+    },
+  });
+  const item = created.catalog_object;
+  const variationId = item.item_data.variations[0].id as string;
+
+  // Attach the plugin picture. If this fails the checkout still works, just without it.
+  try {
+    const img = await fetch(`${origin}${PRODUCT_IMAGE}`, { cache: "no-store" });
+    if (!img.ok) throw new Error(`image ${img.status}`);
+    const form = new FormData();
+    form.append(
+      "request",
+      JSON.stringify({
+        idempotency_key: crypto.randomUUID(),
+        object_id: item.id,
+        is_primary: true,
+        image: { type: "IMAGE", id: "#stemcell-image", image_data: { name: "Stemcell plugin", caption: PRODUCT_NAME } },
+      })
+    );
+    form.append("image_file", new Blob([await img.arrayBuffer()], { type: "image/png" }), "stemcell-synth.png");
+    const res = await fetch(`${SQUARE_API}/v2/catalog/images`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${process.env.SQUARE_ACCESS_TOKEN}` },
+      body: form,
+    });
+    if (!res.ok) throw new Error(`Square image upload ${res.status}: ${await res.text()}`);
+  } catch (e) {
+    console.error("Could not add the plugin image to the Square item", e);
+  }
+  return variationId;
+}
+
+function pluginVariation(origin: string): Promise<string> {
+  if (!variationPromise) {
+    variationPromise = findOrCreateVariation(origin).catch((e) => {
+      variationPromise = null;
+      throw e;
+    });
+  }
+  return variationPromise;
+}
+
 export type Os = "mac" | "windows";
 
 export function fileUrl(os: Os): string | undefined {
@@ -68,6 +150,19 @@ export function downloadLink(orderId: string, os: Os, base = SITE_URL): string {
  */
 export async function createCheckoutUrl(origin: string): Promise<string> {
   const locationId = process.env.SQUARE_LOCATION_ID;
+  const note = "VST3 + AU for Mac, VST3 for Windows, plus standalone app. Instant download.";
+  // Sell the catalog item (shows the plugin picture); fall back to a plain line if that fails.
+  let lineItem: Json = {
+    name: PRODUCT_NAME,
+    quantity: "1",
+    note,
+    base_price_money: { amount: PRICE_CENTS, currency: "USD" },
+  };
+  try {
+    lineItem = { catalog_object_id: await pluginVariation(origin), quantity: "1", note };
+  } catch (e) {
+    console.error("Could not use the Square catalog item", e);
+  }
   const created = await square("/v2/online-checkout/payment-links", {
     method: "POST",
     body: {
@@ -75,14 +170,7 @@ export async function createCheckoutUrl(origin: string): Promise<string> {
       description: PRODUCT_NAME,
       order: {
         location_id: locationId,
-        line_items: [
-          {
-            name: PRODUCT_NAME,
-            quantity: "1",
-            note: "VST3 + AU for Mac, VST3 for Windows, plus standalone app. Instant download.",
-            base_price_money: { amount: PRICE_CENTS, currency: "USD" },
-          },
-        ],
+        line_items: [lineItem],
         metadata: { product: PRODUCT_KEY },
       },
       checkout_options: { redirect_url: `${origin}/purchase`, ask_for_shipping_address: false },
