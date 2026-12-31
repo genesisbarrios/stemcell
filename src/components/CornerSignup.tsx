@@ -2,11 +2,12 @@
 
 import { FormEvent, useState } from "react";
 
-// Small newsletter signup (bottom right of the landing page). Goes to the
+// Small newsletter signup in the hero (bottom right on desktop, under the
+// buttons on mobile). Goes to the
 // Enigma Labs newsletter as a "Plugins & Templates" subscriber, interest "stemcell".
 const SIGNUP_URL = "https://www.enigma-labs.com/api/newsletter/subscribe";
 
-export default function CornerSignup() {
+export default function CornerSignup({ className = "" }: { className?: string }) {
   const [email, setEmail] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [formLoadedAt] = useState(() => Date.now());
@@ -46,7 +47,7 @@ export default function CornerSignup() {
   }
 
   return (
-    <div className="flex justify-end px-6 pb-3 md:px-10">
+    <div className={className}>
       <div className="w-full max-w-[300px]">
         <p className="font-sub mb-1.5 text-[9px] tracking-[0.2em] text-dim">
           {state === "done" ? "you're in — thanks!" : "sign up for more free plugins"}

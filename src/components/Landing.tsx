@@ -6,15 +6,16 @@ import HeroWaveform from "./HeroWaveform";
 import CornerSignup from "./CornerSignup";
 import PluginSection from "./PluginSection";
 import ReviewsSection from "./ReviewsSection";
+import StayInTouch from "./StayInTouch";
 
 export default function Landing({ onStart }: { onStart: () => void }) {
   return (
     <div className="bg-void font-display">
-      <div className="relative min-h-screen overflow-hidden">
+      <div className="relative h-[100svh] min-h-[560px] overflow-hidden lg:h-auto lg:min-h-screen">
         <ParticleCanvas className="absolute inset-0 h-full w-full opacity-60" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#0b0b0a_85%)]" />
 
-        <div className="relative z-10 flex min-h-screen flex-col">
+        <div className="relative z-10 flex h-full flex-col lg:min-h-screen">
           <header className="flex items-center justify-between border-b border-line px-6 py-4 md:px-10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -27,7 +28,7 @@ export default function Landing({ onStart }: { onStart: () => void }) {
             </div>
           </header>
 
-          <main className="relative flex flex-1 flex-col px-6 pt-2.5 pb-5 md:px-10 lg:justify-center lg:px-16 lg:py-10">
+          <main className="relative flex min-h-0 flex-1 flex-col px-6 pt-2.5 pb-4 md:px-10 lg:justify-center lg:px-16 lg:py-10">
             <motion.p
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
@@ -68,9 +69,9 @@ export default function Landing({ onStart }: { onStart: () => void }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4 }}
-              className="my-6 flex justify-center lg:hidden"
+              className="my-3 flex min-h-0 flex-1 items-center justify-center lg:hidden"
             >
-              <HeroWaveform className="h-[30vh] w-[30vh]" />
+              <HeroWaveform className="aspect-square h-full max-h-[30vh]" />
             </motion.div>
 
             <div className="pointer-events-none absolute right-[5%] top-1/2 hidden -translate-y-1/2 lg:block">
@@ -101,13 +102,13 @@ export default function Landing({ onStart }: { onStart: () => void }) {
                       .getElementById("plugin")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="border border-bone bg-bone px-10 py-3 text-center font-display sm:py-4 text-sm tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-bone"
+                  className="whitespace-nowrap border border-bone bg-bone px-6 py-3 text-center font-display sm:px-10 sm:py-4 text-sm tracking-[0.2em] sm:tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-bone"
                 >
                   BUY PLUGIN
                 </a>
                 <button
                   onClick={onStart}
-                  className="group relative border border-acid bg-acid px-10 py-3 font-display sm:py-4 text-sm tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-acid"
+                  className="group relative whitespace-nowrap border border-acid bg-acid px-6 py-3 font-display sm:px-10 sm:py-4 text-sm tracking-[0.2em] sm:tracking-[0.25em] text-void transition-colors hover:bg-transparent hover:text-acid"
                 >
                   FREE IN BROWSER →
                 </button>
@@ -116,16 +117,26 @@ export default function Landing({ onStart }: { onStart: () => void }) {
                 no account · no upload · everything stays in your browser
               </div>
             </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="mt-3 lg:absolute lg:bottom-8 lg:right-16 lg:mt-0"
+            >
+              <CornerSignup className="lg:flex lg:justify-end" />
+            </motion.div>
           </main>
         </div>
       </div>
 
       <PluginSection />
 
+      <StayInTouch />
+
       <ReviewsSection />
 
       <div className="relative">
-        <CornerSignup />
         <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-6 py-3 md:px-10">
           <div className="flex items-center gap-2.5 font-sub text-[9px] tracking-[0.2em] text-dim">
             developed by
